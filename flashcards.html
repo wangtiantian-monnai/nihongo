@@ -3872,7 +3872,7 @@ function render() {
     document.getElementById('bottom').style.display = 'none';
     document.getElementById('stat1').textContent = '错题本' + (dbState === 'ok' ? '（已同步到后台）' : dbState === 'loading' ? '（同步中…）' : '（保存在本机）');
     audioStatus();
-    document.getElementById('view').innerHTML = misHTML();
+    document.getElementById('view').innerHTML = (MIST.length ? '<div style="margin:0 0 12px"><button data-act="copymis" style="width:100%;border:1px solid var(--accent);background:var(--card);color:var(--accent);border-radius:12px;padding:11px 0;font:600 15px -apple-system,sans-serif;cursor:pointer">复制错题（发给 Claude）</button></div>' : '') + misHTML();
     return;
   }
   if (st.sec === 'STAT') {
@@ -4504,6 +4504,36 @@ if (!localStorage.getItem(MKEY) && Object.keys(spellLog).length) {
   saveMist();
 }
 render();
+</script>
+<script>
+function copyText(t, btn){
+  function ok(){ if (btn){ var o = btn.textContent; btn.textContent = '已复制 ✓ 去聊天里粘贴'; setTimeout(function(){ btn.textContent = o; }, 2500); } }
+  function fallback(){
+    var ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
+    var r = false; try { r = document.execCommand('copy'); } catch (e) {}
+    ta.remove(); if (r) ok(); else prompt('复制下面的文字：', t);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, fallback); else fallback();
+}
+
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('[data-act="copymis"]'); if (!b) return;
+  e.stopPropagation();
+  var lines = ['【日语闪卡 错题】' + new Date().toLocaleDateString('zh-CN') + '，共 ' + MIST.length + ' 条'];
+  MIST.slice().sort(function(a, b){ return (b.t || 0) - (a.t || 0); }).forEach(function(m){
+    var d = m.t ? new Date(m.t).toLocaleDateString('zh-CN', { month: 'numeric', day: 'numeric' }) : '';
+    var parts = [d, m.kind === 'word' ? '单词' : m.kind === 'sent' ? '造句' : (m.kind || '')];
+    if (m.prompt) parts.push('题目：' + speakText(String(m.prompt)));
+    if (m.answer) parts.push('正确：' + speakText(String(m.answer)));
+    parts.push('我写的：' + (m.mine ? speakText(String(m.mine)) : '（没写）'));
+    if (m.types && m.types.length) parts.push('类型：' + m.types.join('、'));
+    if (m.kind === 'sent' && m.g) parts.push('语法：' + m.g);
+    if (Array.isArray(m.errors) && m.errors.length) parts.push('错误：' + m.errors.map(function(x){ return typeof x === 'string' ? x : (x.what || x.msg || x.type || JSON.stringify(x)); }).join('；').slice(0, 300));
+    lines.push('・' + parts.filter(Boolean).join('｜'));
+  });
+  copyText(lines.join('\n'), b);
+}, true);
 </script>
 <script>
 (function(){

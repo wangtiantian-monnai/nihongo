@@ -288,6 +288,17 @@ function shuffle(a){ for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(
 function clone(x){ return x === undefined ? undefined : JSON.parse(JSON.stringify(x)); }
 function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
 
+function copyText(t, btn){
+  function ok(){ if (btn){ var o = btn.textContent; btn.textContent = '已复制 ✓ 去聊天里粘贴'; setTimeout(function(){ btn.textContent = o; }, 2500); } }
+  function fallback(){
+    var ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
+    var r = false; try { r = document.execCommand('copy'); } catch (e) {}
+    ta.remove(); if (r) ok(); else prompt('复制下面的文字：', t);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, fallback); else fallback();
+}
+
 /* ---------- storage ---------- */
 var NS = 'all-';
 var LS = {
@@ -924,7 +935,7 @@ function renderBook(){
   }
 
   var h = '<p class="lede">按打错次数排。一个词再连续答对 2 次就移出，你打错过的答案一直留着。</p>';
-  if (active.length) h += '<div class="btnrow" style="margin:0 0 1rem"><button class="btn" type="button" id="bStart">只练错词本 ' + active.length + ' 个</button></div>';
+  h += '<div class="btnrow" style="margin:0 0 1rem;display:flex;gap:.5rem;flex-wrap:wrap">' + (active.length ? '<button class="btn" type="button" id="bStart">只练错词本 ' + active.length + ' 个</button>' : '') + '<button class="btn" type="button" id="bCopy" style="background:transparent;color:inherit;border:1px solid currentColor">复制错题（发给 Claude）</button></div>';
   if (pk.length){
     h += '<h2>易混词对照</h2><ul class="pairs">' + pk.map(function(k){
       var ab = k.split('|');
@@ -935,6 +946,17 @@ function renderBook(){
   if (active.length) h += '<h2>还在错词本里</h2><ul class="bklist">' + active.map(item).join('') + '</ul>';
   if (done.length) h += '<details><summary>已经移出的 ' + done.length + ' 个</summary><ul class="bklist">' + done.map(item).join('') + '</ul></details>';
   el.innerHTML = h;
+  $('#bCopy').addEventListener('click', function(){
+    var DN = { zj: '看中文打日语', jz: '看日语打中文' };
+    var lines = ['【全部已学单词 打字测验 错题】' + new Date().toLocaleDateString('zh-CN') + '，共 ' + ids.length + ' 个词（还在错词本 ' + active.length + ' 个）'];
+    active.concat(done).forEach(function(id){
+      var w = S.byId[id], s = stat(id);
+      var wr = (S.progress.wrongs[id] || []).slice().sort(function(a, b){ return b.n - a.n; });
+      lines.push('・' + (w.kanji && w.kanji !== w.kana ? w.kanji + '（' + w.kana + '）' : w.kana) + ' ＝ ' + w.zh.join('／') + '｜' + lessonLabel(w.lesson) + '｜错 ' + s.w + ' 次' + (inBook(id) ? '' : '（已移出）') +
+        (wr.length ? '｜打成：' + wr.map(function(x){ return (x.a ? '「' + x.a + '」' : '（没填）') + (x.n > 1 ? '×' + x.n : '') + '（' + (DN[x.d] || x.d) + '）'; }).join('，') : ''));
+    });
+    copyText(lines.join('\n'), this);
+  });
   if ($('#bStart')) $('#bStart').addEventListener('click', function(){
     S.cfg.scope = 'wrong';
     S.cfg.lessons = lessonNums();
