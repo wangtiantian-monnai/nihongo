@@ -179,6 +179,7 @@ pre.fmt{background:var(--sheet);border:1px dashed var(--line);padding:.55rem .7r
   <footer class="foot" id="foot"></footer>
 </main>
 
+<script src="daylog.js"></script>
 <script>
 (function(){
 'use strict';
@@ -358,9 +359,19 @@ function everWrong(id){ var s = stat(id); return !!(s && s.w > 0); }
 function inBook(id){ var s = stat(id); return !!(s && s.w > 0 && s.s < 2); }
 function bookIds(){ return Object.keys(S.progress.stats).filter(function(id){ return S.byId[id] && inBook(id); }); }
 
+/* 每日学习记录（daylog.js）：今天考过哪些词、答错时打的是什么 */
+function dayLog(it, ok, ans){
+  try {
+    if (!window.DAYLOG) return null;
+    var w = it.w;
+    return DAYLOG.add({ a: 'ta', k: w.id, t: 'w', ja: w.kanji || w.kana, kana: w.kana, zh: w.zh.join('／'),
+      res: ok ? 'ok' : 'bad', mine: ok ? undefined : (ans || ''), dir: it.dir, md: 't' });
+  } catch (e) { return null; }
+}
 function apply(it, ok, ans, conf){
   var id = it.w.id, now = Date.now(), P = S.progress;
   it.undo = { stat: clone(P.stats[id]), wr: clone(P.wrongs[id]), log: P.log.slice() };
+  it.undo.dl = dayLog(it, ok, ans);
   if (!it.retry){
     var st = P.stats[id] || (P.stats[id] = { c: 0, w: 0, s: 0, t: 0 });
     if (ok){ st.c++; st.s++; } else { st.w++; st.s = 0; }
@@ -383,6 +394,7 @@ function undo(it){
   if (u.stat) P.stats[id] = u.stat; else delete P.stats[id];
   if (u.wr) P.wrongs[id] = u.wr; else delete P.wrongs[id];
   P.log = u.log;
+  try { if (u.dl && window.DAYLOG) DAYLOG.restore(u.dl); } catch (e) {}
   it.undo = null;
 }
 
@@ -891,7 +903,8 @@ function showSummary(){
   h += '<div class="btnrow">' +
     (q.missed.length ? '<button class="btn" type="button" id="sMissed">只练刚才错的 ' + q.missed.length + ' 个</button>' : '') +
     '<button class="btn ghost" type="button" id="sAgain">再来一轮</button>' +
-    '<button class="btn ghost" type="button" id="sBack">回到设置</button></div>';
+    '<button class="btn ghost" type="button" id="sBack">回到设置</button></div>' +
+    '<p class="lede" style="margin-top:1.2rem">今天练过的词都记在<a href="daily.html" style="color:inherit">学习记录</a>里，可以整份复制出来，或者去<a href="speaking.html" style="color:inherit">口语练习</a>开口说一遍。</p>';
   var el = $('#summary');
   el.innerHTML = h;
   setSub('summary');

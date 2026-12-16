@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f2f5f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131816" media="(prefers-color-scheme: dark)">
+<title>学习记录</title>
+<style>
+:root{--bg:#f2f5f3;--card:#fff;--ink:#1c2924;--sub:#6a7a73;--line:#dde6e1;--accent:#2f6b5c;--warn:#b5562f}
+@media (prefers-color-scheme:dark){:root{--bg:#131816;--card:#1d2421;--ink:#e5ece8;--sub:#91a199;--line:#2c3631;--accent:#7cc2ad;--warn:#e59a77}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Hiragino Sans","PingFang SC",sans-serif;line-height:1.6}
+main{max-width:560px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+a.back{color:var(--sub);text-decoration:none;font-size:14px}
+h1{font-size:22px;margin:8px 0 4px}
+p.sub{color:var(--sub);font-size:14px;margin:0 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+.card h2{font-size:15px;margin:0 0 10px;color:var(--sub);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{appearance:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 13px;font:inherit;font-size:14px;cursor:pointer;line-height:1.3}
+.chip small{color:var(--sub);margin-left:5px;font-size:12px}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.chip[aria-pressed="true"] small{color:inherit;opacity:.8}
+.chip.zero{opacity:.55}
+.more{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:var(--sub)}
+.more input{font:inherit;font-size:15px;padding:5px 8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-width:0}
+label.opt{display:flex;align-items:flex-start;gap:10px;padding:7px 0;font-size:15px;cursor:pointer}
+label.opt input{width:19px;height:19px;margin:3px 0 0;accent-color:var(--accent);flex:none}
+label.opt span small{display:block;color:var(--sub);font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.kpi{background:var(--bg);border-radius:12px;padding:10px 6px;text-align:center}
+.kpi b{display:block;font-size:22px;line-height:1.2}
+.kpi span{font-size:12px;color:var(--sub)}
+pre{margin:0;padding:12px;background:var(--bg);border-radius:12px;font:13px/1.65 -apple-system,"Hiragino Sans","PingFang SC",sans-serif;white-space:pre-wrap;word-break:break-word;max-height:46vh;overflow:auto;-webkit-overflow-scrolling:touch}
+.btn{display:block;width:100%;text-align:center;border:0;border-radius:12px;padding:13px 0;font:600 16px -apple-system,sans-serif;background:var(--accent);color:var(--bg);cursor:pointer;text-decoration:none;margin-top:10px}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.btn:disabled{opacity:.4}
+.note{font-size:13px;color:var(--sub);margin:10px 0 0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="./">‹ 首页</a>
+<h1>学习记录</h1>
+<p class="sub">每天在闪卡、打字测验、口语练习里新学了什么、复习了什么、哪些答错了，都在这里，可以整份复制出来。</p>
+
+<div class="card">
+  <h2>哪一天（可以点选多天）</h2>
+  <div class="chips" id="days"></div>
+  <div class="more"><label for="pick">更早的某一天</label><input type="date" id="pick"></div>
+</div>
+
+<div class="card">
+  <h2>复制哪些内容</h2>
+  <label class="opt"><input type="checkbox" data-o="wr"><span>答错或没记住的<small>带上我当时打的错误答案</small></span></label>
+  <label class="opt"><input type="checkbox" data-o="nw"><span>新学的词和句子</span></label>
+  <label class="opt"><input type="checkbox" data-o="rv"><span>复习过的词和句子</span></label>
+  <label class="opt"><input type="checkbox" data-o="prompt"><span>末尾附上口语练习说明<small>粘贴给 Claude 后，它会按这份记录一题一题考我</small></span></label>
+</div>
+
+<div class="card">
+  <div class="kpis" id="kpis"></div>
+  <button class="btn" id="copy" type="button" style="margin:0 0 12px">复制（去和 Claude 练口语）</button>
+  <pre id="out"></pre>
+  <p class="note" id="note"></p>
+</div>
+<a class="btn ghost" id="speak" href="speaking.html">不找 Claude，在网页里自己练口语 ›</a>
+<p class="note">记录只存在这台设备的浏览器里，保留最近 90 天。首页的「备份与恢复」会把它一起导出。</p>
+</main>
+
+<script src="daylog.js"></script>
+<script>
+(function(){
+'use strict';
+var D = window.DAYLOG;
+var $ = function(s){ return document.querySelector(s); };
+if (!D){ $('#out').textContent = '记录功能没加载出来，检查一下网络再刷新。'; return; }
+
+var OKEY = 'jp-daily-opts';
+var opts = { wr: true, nw: true, rv: true, prompt: true };
+try { Object.assign(opts, JSON.parse(localStorage.getItem(OKEY) || '{}')); } catch (e) {}
+var today = D.today();
+var sel = [];
+
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function shortName(day){
+  if (day === today) return '今天';
+  if (day === D.shift(today, -1)) return '昨天';
+  var p = day.split('-'), wk = D.label(day).slice(-3, -1);
+  return (+p[1]) + '/' + (+p[2]) + ' ' + wk;
+}
+function dayList(){
+  /* 最近 14 天里有记录的日子，加上今天；再加上被选中的更早日期 */
+  var have = D.days(), out = [today];
+  for (var i = 1; i < 14; i++){ var d = D.shift(today, -i); if (have.indexOf(d) >= 0) out.push(d); }
+  sel.forEach(function(d){ if (out.indexOf(d) < 0) out.push(d); });
+  return out.sort().reverse();
+}
+function renderDays(){
+  $('#days').innerHTML = dayList().map(function(d){
+    var n = D.count(d);
+    return '<button type="button" class="chip' + (n ? '' : ' zero') + '" data-d="' + d + '" aria-pressed="' + (sel.indexOf(d) >= 0) + '">' +
+      esc(shortName(d)) + '<small>' + n + '</small></button>';
+  }).join('');
+  var have = D.days();
+  $('#pick').max = today;
+  if (have.length) $('#pick').min = have[have.length - 1];
+}
+function renderOut(){
+  var days = sel.slice().sort();
+  var all = D.merged(days);
+  var nw = all.filter(function(x){ return x.nw; }).length, wr = all.filter(function(x){ return x.wrong; }).length;
+  $('#kpis').innerHTML =
+    '<div class="kpi"><b>' + nw + '</b><span>新学</span></div>' +
+    '<div class="kpi"><b>' + (all.length - nw) + '</b><span>复习</span></div>' +
+    '<div class="kpi"><b>' + wr + '</b><span>答错／没记住</span></div>';
+  var t = days.length ? D.text(days, opts) : '先在上面选一天。';
+  $('#out').textContent = t;
+  $('#copy').disabled = !all.length;
+  $('#speak').href = 'speaking.html' + (days.length ? '?d=' + days.join(',') : '');
+  $('#note').textContent = all.length
+    ? '共 ' + t.length + ' 个字。内容太长的话，上面少勾一类，或者只选一天。'
+    : '这里还没有内容。去闪卡或打字测验里练一会儿，回来就有了。';
+}
+function render(){ renderDays(); renderOut(); }
+
+$('#days').addEventListener('click', function(e){
+  var b = e.target.closest('.chip'); if (!b) return;
+  var d = b.dataset.d, i = sel.indexOf(d);
+  if (i >= 0){ if (sel.length > 1) sel.splice(i, 1); } else sel.push(d);
+  render();
+});
+$('#pick').addEventListener('change', function(){
+  var d = this.value; if (!d) return;
+  if (sel.indexOf(d) < 0) sel.push(d);
+  this.value = '';
+  render();
+});
+document.querySelectorAll('input[data-o]').forEach(function(c){
+  c.checked = opts[c.dataset.o] !== false;
+  c.addEventListener('change', function(){
+    opts[c.dataset.o] = c.checked;
+    try { localStorage.setItem(OKEY, JSON.stringify(opts)); } catch (e) {}
+    renderOut();
+  });
+});
+
+function copyText(t, btn){
+  function ok(){ var o = btn.textContent; btn.textContent = '已复制 ✓ 去聊天里粘贴'; setTimeout(function(){ btn.textContent = o; }, 2500); }
+  function fallback(){
+    var ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
+    var r = false; try { r = document.execCommand('copy'); } catch (e) {}
+    ta.remove(); if (r) ok(); else prompt('复制下面的文字：', t);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, fallback); else fallback();
+}
+$('#copy').addEventListener('click', function(){ if (sel.length) copyText(D.text(sel.slice().sort(), opts), this); });
+
+function start(){
+  /* 默认选今天；今天还没练过就选最近有记录的那一天 */
+  var have = D.days();
+  sel = [D.count(today) || !have.length ? today : have[0]];
+  var q = /[?&]d=([0-9,\-]+)/.exec(location.search);
+  if (q){ var ds = q[1].split(',').filter(function(x){ return /^\d{4}-\d\d-\d\d$/.test(x); }); if (ds.length) sel = ds; }
+  render();
+}
+start();
+/* 第一次打开时会补录前几天的内容，补完再刷新一次 */
+if (D.ready && D.ready.then) D.ready.then(function(){ if (sel.length === 1 && !D.count(sel[0])) start(); else render(); });
+})();
+</script>
+</body>
+</html>

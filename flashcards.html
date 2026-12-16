@@ -253,6 +253,7 @@ details.gram .gbody{margin-top:8px;font-size:14px}
 <div class="mask" id="mask"></div>
 <div class="sheet" id="sheet"></div>
 
+<script src="daylog.js"></script>
 <script>
 // 格式：分区|来源|分类|语法键|语法点|日语（汉字{读音}，{!读音}=朗读时按读音念）|中文|单词(词:读音:意思:词性;…)|说明（⏎=换行）|停顿（｜分隔）
 const RAW = `
@@ -3242,8 +3243,16 @@ if (!cfg.mig) {   // 之前只记了「记住 / 没记住」的句子，转成�
   Object.entries(mark).forEach(([k, v]) => { if (!srs[k] && itemOf(k)) srs[k] = v === 'ok' ? { b: 1, due: t + 1 } : { b: 0, due: t }; });
   cfg.mig = true; saveSrs(); saveCfg();
 }
+// 每日学习记录（daylog.js）：这张卡今天学了／复习了／答错了，都记一笔
+const dlAdd = (k, x) => {
+  try {
+    const d = window.DAYLOG && itemOf(k); if (!d) return;
+    DAYLOG.add(Object.assign(d.vocab ? { a: 'fc', k, t: 'w', ja: d.w, kana: d.r, zh: d.m } : { a: 'fc', k, t: 's', ja: d.ja, zh: d.zh }, x));
+  } catch (e) {}
+};
 function grade(key, ok) {
   const t = today(), s = srs[key];
+  dlAdd(key, { nw: !s, res: ok ? 'ok' : 'bad', md: 'c' });
   const H = cfg.hist[t] || (cfg.hist[t] = { n: 0, r: 0, ok: 0, bad: 0 });
   if (!s) H.n++; else H.r++;
   if (ok) H.ok++; else H.bad++;
@@ -3561,6 +3570,7 @@ async function logMistake(m) {
   m.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   m.t = Date.now(); m.day = today();
   MIST.push(m); saveMist();
+  dlAdd(m.key, { mine: m.mine || '', dir: m.kind === 'word' ? 'sl' : 'mk', md: 't' });
   if (DB) { try { await DB.collection('mistakes').doc(m.id).set(m); } catch (e) {} }
 }
 async function patchMistake(id, fields) {
@@ -3858,6 +3868,19 @@ function anaHTML(d) {
     }).join('')}</div>`;
 }
 
+// 今天的学习记录：一键复制，或者去口语练习（记录本身由 daylog.js 存）
+function dayBarHTML() {
+  if (!window.DAYLOG) return '';
+  let n = 0; try { n = DAYLOG.count(DAYLOG.today()); } catch (e) {}
+  const btn = 'display:block;width:100%;border:1px solid var(--accent);background:var(--card);color:var(--accent);border-radius:12px;padding:11px 0;font:600 15px -apple-system,sans-serif;cursor:pointer;text-align:center;text-decoration:none;box-sizing:border-box';
+  return `<div style="margin:0 0 12px;text-align:left">
+    ${n ? `<button data-act="copyday" style="${btn}">📋 复制今天的学习记录（${n} 个，发给 Claude）</button>` : `<a href="daily.html" style="${btn}">📋 学习记录（今天还没有，看前几天的）</a>`}
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <a href="speaking.html" style="${btn};flex:1;font-weight:500">🗣 口语练习</a>
+      <a href="daily.html" style="${btn};flex:1;font-weight:500">选日期／选内容</a>
+    </div>
+  </div>`;
+}
 function render() {
   PACKS.forEach(f => loadAudio(f));
   renderTop();
@@ -3879,7 +3902,7 @@ function render() {
     document.getElementById('bottom').style.display = 'none';
     document.getElementById('stat1').textContent = '学习计划和统计';
     audioStatus();
-    document.getElementById('view').innerHTML = statsHTML();
+    document.getElementById('view').innerHTML = dayBarHTML() + statsHTML();
     return;
   }
   const P = pool(), B = base(), v = document.getElementById('view'), sec = secOf();
@@ -3900,7 +3923,7 @@ function render() {
   const bottom = document.getElementById('bottom');
   if (!P.length) {
     v.innerHTML = intro + (st.sec === 'REV'
-      ? `<div class="empty">🎉 今天的复习做完了${st.qdone ? `（${st.qdone} 张）` : ''}<br><br><button class="big main more" data-act="more">再学 10 个新单词</button><br><br><button class="big main more" data-act="moreS">再学 5 个新句子</button></div>`
+      ? `<div class="empty">🎉 今天的复习做完了${st.qdone ? `（${st.qdone} 张）` : ''}<br><br><button class="big main more" data-act="more">再学 10 个新单词</button><br><br><button class="big main more" data-act="moreS">再学 5 个新句子</button><br><br>${dayBarHTML()}</div>`
       : '<div class="empty">这个筛选下没有卡片</div>');
     bottom.style.display = 'none'; return;
   }
@@ -4224,7 +4247,7 @@ function typSumHTML() {
     ${bad.length ? `<button class="big2" data-act="tbad">只练这轮错的（${bad.length} 题）</button><button class="big2 sec" data-act="tbadrev">把错的放进今天的复习</button>` : ''}
     <button class="big2 ${bad.length ? 'sec' : ''}" data-act="tstart">再来一轮</button>
     <button class="big2 sec" data-act="tsetup">换个范围</button>
-  </div>`;
+  </div>${dayBarHTML()}`;
 }
 function typNext(ok) {
   if (!st.typ) return;
@@ -4233,6 +4256,7 @@ function typNext(ok) {
   if (ok === false && st.makeRes && st.makeRes.verdict === 'unknown')
     logMistake({ kind: 'sent', key: keyOf(d), gk: d.gk, g: d.g, prompt: d.zh, answer: speakText(d.ja), mine: st.makeRes.ans, verdict: 'self', errors: [], types: ['自己判断错'] });
   st.typ.res.push({ k: keyOf(d), ok });
+  dlAdd(keyOf(d), { res: ok ? 'ok' : 'bad', md: 't' });
   st.typ.i++; st.pos = st.typ.i;
   st.shown = false; st.spellRes = null; st.makeRes = null; st.autoK = null; st.autoEx = null; st.mhint = false; st.makeDraft = '';
   render(); window.scrollTo(0, 0);
@@ -4534,6 +4558,35 @@ document.addEventListener('click', function(e){
   });
   copyText(lines.join('\n'), b);
 }, true);
+</script>
+<script>
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('[data-act="copyday"]'); if (!b || !window.DAYLOG) return;
+  e.stopPropagation();
+  copyText(DAYLOG.text([DAYLOG.today()]), b);
+}, true);
+
+/* 补录：学习记录上线前最近 7 天在闪卡里碰过的卡（按每张卡最后一次改动的时间）。只跑一次。
+   一键「标记为已学」会一次改很多张卡，所以某天的张数比当天实际答题数多就不补。 */
+(function(){
+  try {
+    if (!window.DAYLOG || localStorage.getItem('jp-daylog-bf-fc1')) return;
+    localStorage.setItem('jp-daylog-bf-fc1', String(Date.now()));
+    var t = today(), by = {};
+    Object.keys(srs).forEach(function(k){
+      var s = srs[k]; if (!s || !s.u || !itemOf(k)) return;
+      var dn = Math.floor((s.u - new Date(s.u).getTimezoneOffset() * 60000) / 86400000);
+      if (dn > t || dn < t - 7) return;
+      (by[dn] = by[dn] || []).push(k);
+    });
+    Object.keys(by).forEach(function(dn){
+      var H = (cfg.hist || {})[dn], L = by[dn];
+      if (!H || L.length > (H.n || 0) + (H.r || 0) + 5) return;
+      L.forEach(function(k){ dlAdd(k, { res: mark[k] === 'bad' && srs[k].b === 0 ? 'bad' : 'ok', md: 'c', at: srs[k].u, bf: 1 }); });
+    });
+    if (st.sec === 'STAT') render();
+  } catch (e) {}
+})();
 </script>
 <script>
 (function(){

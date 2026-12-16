@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f2f5f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131816" media="(prefers-color-scheme: dark)">
+<title>口语练习</title>
+<style>
+:root{--bg:#f2f5f3;--card:#fff;--ink:#1c2924;--sub:#6a7a73;--line:#dde6e1;--accent:#2f6b5c;--warn:#b5562f;--warn-soft:#f6e3da;--ok-soft:#dcebe5;
+  --ja:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans CJK JP",sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#131816;--card:#1d2421;--ink:#e5ece8;--sub:#91a199;--line:#2c3631;--accent:#7cc2ad;--warn:#e59a77;--warn-soft:#3a2a22;--ok-soft:#1f3029}}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang SC","Hiragino Sans",sans-serif;line-height:1.6;-webkit-text-size-adjust:100%}
+[lang="ja"]{font-family:var(--ja)}
+main{max-width:560px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(48px + env(safe-area-inset-bottom))}
+a.back{color:var(--sub);text-decoration:none;font-size:14px}
+h1{font-size:22px;margin:8px 0 4px}
+h2{font-size:17px;margin:0 0 8px}
+p.sub{color:var(--sub);font-size:14px;margin:0 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+fieldset{border:0;margin:0 0 14px;padding:0;min-width:0}
+legend{font-size:13px;color:var(--sub);padding:0;margin:0 0 6px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{position:relative}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.seg span{display:inline-block;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 13px;font-size:14px;line-height:1.3}
+.seg span small{color:var(--sub);margin-left:5px;font-size:12px}
+.seg input:checked + span{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.seg input:checked + span small{color:inherit;opacity:.8}
+.seg input:disabled + span{opacity:.4}
+.seg input:focus-visible + span{outline:2px solid var(--accent);outline-offset:2px}
+label.opt{display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer;margin:0 0 14px}
+label.opt input{width:19px;height:19px;margin:0;accent-color:var(--accent);flex:none}
+.btn{display:block;width:100%;text-align:center;border:1px solid var(--accent);border-radius:12px;padding:13px 0;font:600 16px -apple-system,sans-serif;background:var(--accent);color:var(--bg);cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.no{background:transparent;color:var(--warn);border-color:var(--warn)}
+.btn:disabled{opacity:.4}
+.btn.dim{opacity:.6}
+.btnrow{display:flex;gap:10px;margin-top:12px}
+.btnrow .btn{flex:1}
+.stack .btn{margin-top:10px}
+.how{font-size:14px;color:var(--sub);margin:0}
+.how b{color:var(--ink);font-weight:600}
+.link{appearance:none;background:none;border:0;font:inherit;font-size:14px;color:var(--sub);padding:6px 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.acts{display:flex;flex-wrap:wrap;gap:2px 18px;margin-top:8px}
+
+/* quiz */
+.qbar{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--sub)}
+.meter{flex:1;height:3px;background:var(--line);position:relative;overflow:hidden;border-radius:2px}
+.meter i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--accent);transition:width .2s ease}
+.prompt{min-height:7.5rem;display:flex;flex-direction:column;justify-content:center;padding:22px 0 10px}
+#qZh{font-size:30px;font-weight:700;line-height:1.3;margin:0;word-break:break-word}
+#qZh.sent{font-size:22px}
+#qSub{font-size:14px;color:var(--sub);margin:8px 0 0}
+.mic{display:block;width:100%;border:0;border-radius:16px;padding:18px 0;font:600 18px -apple-system,sans-serif;background:var(--accent);color:var(--bg);cursor:pointer;margin:0 0 10px}
+.mic.on{background:var(--warn)}
+.ansrow{display:flex;gap:8px}
+.ansrow input{flex:1;min-width:0;font:inherit;font-family:var(--ja);font-size:19px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.ansrow input:focus{outline:none;border-color:var(--accent)}
+.ansrow .btn{width:auto;padding:0 18px;white-space:nowrap}
+.tip{font-size:13px;color:var(--sub);margin:8px 0 0}
+.tip.warn{color:var(--warn)}
+
+/* feedback */
+.verdict{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;margin:0 0 10px}
+.mark{font-family:var(--ja);font-size:34px;line-height:1;font-weight:400}
+.mark.ok{color:var(--accent)} .mark.near,.mark.bad{color:var(--warn)}
+.cmp{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:baseline;margin:0 0 10px}
+.cmp .lab{font-size:12px;color:var(--sub);white-space:nowrap}
+.cmp .you{font-size:19px;word-break:break-all}
+.cmp .ref{font-size:21px;line-height:2;word-break:break-all}
+.cmp .rd{font-size:15px;color:var(--sub);word-break:break-all}
+.cmp .rd .miss{color:var(--warn);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+ruby rt{font-size:.5em;color:var(--sub)}
+.zhline{font-size:15px;color:var(--sub);margin:0 0 4px}
+.say{appearance:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}
+
+/* summary */
+.score{font-size:40px;font-weight:700;line-height:1.1;margin:4px 0 2px}
+ul.wl{list-style:none;padding:0;margin:10px 0 0}
+ul.wl li{padding:10px 0;border-top:1px solid var(--line)}
+ul.wl .j{font-size:18px;line-height:1.9}
+ul.wl .z{font-size:14px;color:var(--sub)}
+ul.wl .h{font-size:14px;color:var(--warn)}
+.empty{font-size:15px}
+.empty p{margin:0 0 10px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="./">‹ 首页</a>
+<h1>口语练习</h1>
+<p class="sub">看中文，开口说日语。题目来自学习记录：当天答错的先考，然后是新学的、复习过的。</p>
+
+<section id="setup"></section>
+
+<section id="quiz" hidden>
+  <div class="card">
+    <div class="qbar"><span id="qCount"></span><span class="meter"><i id="qMeter"></i></span><span id="qTag"></span></div>
+    <div class="prompt"><p id="qZh"></p><p id="qSub"></p></div>
+    <div id="ask">
+      <button class="mic" id="mic" type="button" hidden></button>
+      <div class="ansrow">
+        <input id="qIn" type="text" lang="ja" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="点这里，用键盘上的 🎤 说">
+        <button class="btn" id="qGo" type="button">提交</button>
+      </div>
+      <p class="tip" id="qTip"></p>
+      <div class="acts"><button class="link" id="aGive" type="button">不会，看答案</button><button class="link" id="aEnd" type="button">结束这一轮</button></div>
+    </div>
+    <div id="qFb" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="sum" hidden></section>
+</main>
+
+<script src="daylog.js"></script>
+<script>
+(function(){
+'use strict';
+var D = window.DAYLOG;
+var $ = function(s){ return document.querySelector(s); };
+if (!D){ $('#setup').innerHTML = '<div class="card empty"><p>记录功能没加载出来，检查一下网络再刷新。</p></div>'; return; }
+
+/* ---------- 小工具 ---------- */
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+var KR = /([0-9０-９一-鿿々〆ヶ]+)\{(!?)([^}]+)\}/g;
+function ruby(ja){ return esc(ja).replace(KR, '<ruby>$1<rt>$3</rt></ruby>'); }
+function hira(s){ return String(s).replace(/[ァ-ヶ]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0x60); }); }
+function norm(s){
+  return hira(String(s || '').normalize('NFKC'))
+    .replace(/[\s　「」『』【】、。，．・,.!?！？〜～~_＿…:：;；'"“”‘’()（）\/／\-‐−]/g, '').toLowerCase();
+}
+function expandParen(s){
+  s = String(s || '');
+  var m = s.match(/^(.*?)[（(]([^）)]*)[）)](.*)$/);
+  if (!m) return [s];
+  var out = [];
+  expandParen(m[3]).forEach(function(rest){ out.push(m[1] + rest); out.push(m[1] + m[2] + rest); });
+  return out;
+}
+function lev(a, b){
+  a = Array.from(a); b = Array.from(b);
+  var m = a.length, n = b.length, d = [], i, j;
+  for (i = 0; i <= m; i++) d[i] = [i];
+  for (j = 1; j <= n; j++) d[0][j] = j;
+  for (i = 1; i <= m; i++) for (j = 1; j <= n; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[m][n];
+}
+function simil(a, b){ var L = Math.max(Array.from(a).length, Array.from(b).length); return L ? 1 - lev(a, b) / L : 0; }
+/* 参考读音里，哪些字在我说的里面没对上 */
+function missMarks(u, r){
+  var a = Array.from(u), b = Array.from(r), m = a.length, n = b.length, L = [], i, j;
+  for (i = 0; i <= m; i++) L.push(new Array(n + 1).fill(0));
+  for (i = m - 1; i >= 0; i--) for (j = n - 1; j >= 0; j--)
+    L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  var hit = new Array(n).fill(false);
+  i = 0; j = 0;
+  while (i < m && j < n){ if (a[i] === b[j]){ hit[j] = true; i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++; }
+  return b.map(function(c, k){ return hit[k] ? esc(c) : '<span class="miss">' + esc(c) + '</span>'; }).join('');
+}
+function shuffle(a){ for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function lsGet(k, d){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function lsSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+/* ---------- 设置 ---------- */
+var CKEY = 'jp-speak-cfg', AKEY = 'jp-speak-alt';
+var cfg = Object.assign({ range: 'today', wr: true, nw: true, rv: true, w: true, s: true, n: 10, auto: true }, lsGet(CKEY, {}));
+var alt = lsGet(AKEY, {});   /* 我确认过「其实说对了」的写法，下次自动算对 */
+var today = D.today();
+var urlDays = [];
+(function(){
+  var q = /[?&]d=([0-9,\-]+)/.exec(location.search);
+  if (q) urlDays = q[1].split(',').filter(function(x){ return /^\d{4}-\d\d-\d\d$/.test(x); });
+  if (urlDays.length && !(urlDays.length === 1 && urlDays[0] === today)) cfg.range = 'sel'; else if (cfg.range === 'sel') cfg.range = 'today';
+})();
+function rangeDays(r){
+  if (r === 'sel') return urlDays;
+  if (r === 'yday') return [D.shift(today, -1)];
+  var n = { today: 1, d3: 3, d7: 7 }[r] || 1, out = [];
+  for (var i = 0; i < n; i++) out.push(D.shift(today, -i));
+  return out;
+}
+function cat(x){ return x.wrong ? 'wr' : x.nw ? 'nw' : 'rv'; }
+function poolFor(c, range){
+  return D.merged(rangeDays(range || c.range)).filter(function(x){
+    if (!x.zh || !x.ja) return false;
+    if (!(x.t === 'w' ? c.w : c.s)) return false;
+    return (x.wrong && c.wr) || (x.nw && c.nw) || (!x.nw && c.rv);
+  });
+}
+function seg(name, opts, cur, type){
+  return '<div class="seg">' + opts.map(function(o){
+    var on = type === 'checkbox' ? !!o[3] : String(cur) === String(o[0]);
+    return '<label><input type="' + (type || 'radio') + '" name="' + name + '" value="' + esc(o[0]) + '"' + (on ? ' checked' : '') + (o[4] ? ' disabled' : '') + '><span>' + esc(o[1]) +
+      (o[2] !== undefined && o[2] !== '' ? '<small>' + esc(o[2]) + '</small>' : '') + '</span></label>';
+  }).join('') + '</div>';
+}
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+var srDead = !SR;
+
+function renderSetup(){
+  var el = $('#setup');
+  var total = D.days().length;
+  if (!total){
+    el.innerHTML = '<div class="card empty"><p>还没有学习记录。</p>' +
+      '<p class="sub">先去闪卡或打字测验里练一会儿，练过的词和句子会自动记下来，这里就有题目了。</p>' +
+      '<div class="stack"><a class="btn" href="flashcards.html">去日语闪卡</a><a class="btn ghost" href="typing-daichi.html">去大地单词打字</a></div></div>';
+    return;
+  }
+  var all = { w: true, s: true, wr: true, nw: true, rv: true };
+  var cnt = function(r){ return poolFor(all, r).length; };
+  var ranges = [['today', '今天', cnt('today')], ['yday', '昨天', cnt('yday')], ['d3', '最近 3 天', cnt('d3')], ['d7', '最近 7 天', cnt('d7')]];
+  if (urlDays.length) ranges.unshift(['sel', urlDays.length === 1 ? urlDays[0].slice(5).replace('-', '/') : '选中的 ' + urlDays.length + ' 天', cnt('sel')]);
+  if (!cnt(cfg.range)){ var first = ranges.filter(function(r){ return r[2]; })[0]; if (first) cfg.range = first[0]; }
+  var inRange = D.merged(rangeDays(cfg.range)).filter(function(x){ return x.zh && x.ja; });
+  var nBy = function(f){ return inRange.filter(f).length; };
+  var pool = poolFor(cfg);
+  var n = cfg.n === 'all' ? pool.length : Math.min(Number(cfg.n), pool.length);
+  el.innerHTML = '<div class="card">' +
+    '<fieldset><legend>考哪几天的</legend>' + seg('range', ranges, cfg.range) + '</fieldset>' +
+    '<fieldset><legend>考什么</legend>' + seg('cat', [
+      ['wr', '答错的', nBy(function(x){ return x.wrong; }), cfg.wr],
+      ['nw', '新学的', nBy(function(x){ return x.nw; }), cfg.nw],
+      ['rv', '复习过的', nBy(function(x){ return !x.nw; }), cfg.rv]], null, 'checkbox') + '</fieldset>' +
+    '<fieldset><legend>类型</legend>' + seg('type', [
+      ['w', '单词', nBy(function(x){ return x.t === 'w'; }), cfg.w],
+      ['s', '句子', nBy(function(x){ return x.t === 's'; }), cfg.s]], null, 'checkbox') + '</fieldset>' +
+    '<fieldset><legend>一轮几题</legend>' + seg('n', [[10, '10'], [20, '20'], [30, '30'], ['all', '全部']], cfg.n) + '</fieldset>' +
+    '<label class="opt"><input type="checkbox" name="auto"' + (cfg.auto ? ' checked' : '') + '>答完自动读一遍正确答案</label>' +
+    '<button class="btn" id="go" type="button"' + (n ? '' : ' disabled') + '>' + (n ? '开始，' + n + ' 题' : '这个范围里没有题目') + '</button>' +
+    '</div>' +
+    '<div class="card"><h2>怎么说</h2><p class="how">' +
+    (srDead ? '' : '点题目下面的大按钮「🎤 点一下，开口说」，说完会自动判断。<br>按钮不好用的话：') +
+    '点输入框，切到<b>日语键盘</b>，按键盘右下角的 <b>🎤</b> 说话，说完点「提交」。也可以直接打字。</p>' +
+    '<p class="how" style="margin-top:8px">语音识别会把同音词写成别的字，所以每题都能自己改判：读音对了就点「说对了」。</p></div>' +
+    '<a class="btn ghost" href="daily.html' + (cfg.range === 'sel' ? '?d=' + urlDays.join(',') : '') + '">想找 Claude 练造句：去复制学习记录 ›</a>';
+  $('#go').addEventListener('click', function(){ unlockAudio(); startRound(poolFor(cfg)); });
+}
+$('#setup').addEventListener('change', function(e){
+  var t = e.target;
+  if (t.name === 'range') cfg.range = t.value;
+  if (t.name === 'cat') cfg[t.value] = t.checked;
+  if (t.name === 'type') cfg[t.value] = t.checked;
+  if (t.name === 'n') cfg.n = t.value === 'all' ? 'all' : Number(t.value);
+  if (t.name === 'auto') cfg.auto = t.checked;
+  lsSet(CKEY, cfg);
+  renderSetup();
+});
+
+/* ---------- 声音：先用闪卡那套录好的配音，没有就用系统语音 ---------- */
+var PACKS = ['words', 'vocab', 'N5', 'N4'], AUDIO = {}, packsAsked = false;
+var player = new Audio(), voice = null;
+function pickVoice(){
+  try {
+    var vs = speechSynthesis.getVoices().filter(function(v){ return /^ja/i.test(v.lang); });
+    voice = vs.filter(function(v){ return /Kyoko|O-Ren|Otoya|Hattori|Google/.test(v.name); })[0] || vs[0] || null;
+  } catch (e) {}
+}
+if ('speechSynthesis' in window){ pickVoice(); try { speechSynthesis.onvoiceschanged = pickVoice; } catch (e) {} }
+function loadPacks(){
+  if (packsAsked) return; packsAsked = true;
+  PACKS.forEach(function(f){
+    fetch('audio/' + f + '.json', { cache: 'force-cache' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ if (j) AUDIO[f] = j; }).catch(function(){});
+  });
+}
+function clip(key){ for (var i = 0; i < PACKS.length; i++){ var m = AUDIO[PACKS[i]]; if (m && m[key]) return m[key]; } return null; }
+function mimeOf(b){ try { var h = atob(b.slice(0, 4)); return h.charCodeAt(0) === 0xFF && (h.charCodeAt(1) & 0x06) === 0 ? 'audio/aac' : 'audio/mpeg'; } catch (e) { return 'audio/mpeg'; } }
+function stopAudio(){ try { speechSynthesis.cancel(); } catch (e) {} try { player.pause(); } catch (e) {} }
+function unlockAudio(){
+  /* iPhone 上声音要先由一次点击「解锁」，之后才能自动读 */
+  try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
+  loadPacks();
+}
+function say(x){
+  stopAudio();
+  var s = D.surface(x.ja);
+  var b = clip(x.t === 'w' ? 'w:' + s : D.speakText(x.ja));
+  if (b){ player.src = 'data:' + mimeOf(b) + ';base64,' + b; player.play().catch(function(){}); return; }
+  if (!('speechSynthesis' in window)) return;
+  try {
+    var u = new SpeechSynthesisUtterance(x.t === 'w' ? (x.kana || s).replace(/[〜～]/g, '') : D.speakText(x.ja));
+    u.lang = 'ja-JP'; u.rate = 0.9; if (voice) u.voice = voice;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+/* ---------- 判断 ---------- */
+function wordForms(x){
+  var out = [];
+  function add(p){
+    var n = norm(p);
+    if (n && out.indexOf(n) < 0) out.push(n);
+    if (/する$/.test(p) && Array.from(p).length > 2){ var n2 = norm(p.slice(0, -2)); if (n2 && out.indexOf(n2) < 0) out.push(n2); }
+  }
+  [D.surface(x.ja), x.kana].forEach(function(r){
+    if (!r) return;
+    expandParen(r).forEach(function(e){ add(e); e.split(/[／\/]/).forEach(add); });
+  });
+  (alt[x.key] || []).forEach(function(a){ if (out.indexOf(a) < 0) out.push(a); });
+  return out;
+}
+/* 返回 { exact, sim, heard 我说的原文, mark 参考读音（没对上的字标出来） } */
+function judgeOne(x, ans){
+  var U = norm(ans);
+  if (x.t === 'w'){
+    var fs = wordForms(x);
+    if (fs.indexOf(U) >= 0) return { exact: true, sim: 1, heard: ans };
+    var kn = norm(x.kana || D.surface(x.ja));
+    return { exact: false, sim: simil(U, kn), heard: ans, mark: missMarks(U, kn) };
+  }
+  var S = norm(D.surface(x.ja)), R = norm(D.reading(x.ja));
+  var prs = D.pairs(x.ja).map(function(p){ return [norm(p[0]), norm(p[1])]; }).filter(function(p){ return p[0]; })
+    .sort(function(a, b){ return b[0].length - a[0].length; });
+  var U2 = U;
+  prs.forEach(function(p){ U2 = U2.split(p[0]).join(p[1]); });   /* 把我说的里面的汉字换成读音再比 */
+  if (U === S || U === R || U2 === R || (alt[x.key] || []).indexOf(U) >= 0) return { exact: true, sim: 1, heard: ans };
+  return { exact: false, sim: Math.max(simil(U2, R), simil(U, S)), heard: ans, mark: missMarks(U2, R) };
+}
+/* 语音识别会给几个候选，挑对得上的那个 */
+function judge(x, list){
+  var best = null;
+  list.forEach(function(a){
+    if (!a || !norm(a)) return;
+    var r = judgeOne(x, a);
+    if (!best || (r.exact && !best.exact) || (!best.exact && r.sim > best.sim)) best = r;
+  });
+  return best;
+}
+
+/* ---------- 一轮 ---------- */
+var Q = null, input = $('#qIn');
+function show(id){ ['setup', 'quiz', 'sum'].forEach(function(s){ $('#' + s).hidden = s !== id; }); window.scrollTo(0, 0); }
+function startRound(list, keepOrder){
+  var items;
+  if (keepOrder) items = shuffle(list.slice());
+  else {
+    var by = { wr: [], nw: [], rv: [] };
+    list.forEach(function(x){ by[cat(x)].push(x); });
+    items = shuffle(by.wr).concat(shuffle(by.nw), shuffle(by.rv));
+    if (cfg.n !== 'all') items = items.slice(0, Number(cfg.n));
+  }
+  if (!items.length) return;
+  Q = { items: items.map(function(x){ return { x: x, retry: false }; }), i: 0, state: 'ask', right: 0, wrong: 0, res: [], reasked: {} };
+  show('quiz');
+  renderQ();
+}
+function cur(){ return Q.items[Q.i]; }
+function renderQ(){
+  var it = cur(), x = it.x;
+  Q.state = 'ask'; Q.last = null;
+  stopAudio(); micStop();
+  $('#qCount').textContent = (Q.i + 1) + ' / ' + Q.items.length;
+  $('#qMeter').style.width = (Q.i / Q.items.length * 100) + '%';
+  $('#qTag').textContent = (x.t === 'w' ? '单词' : '句子') + '　' + (it.retry ? '再说一次' : x.wrong ? '答错过' : x.nw ? '新学' : '复习');
+  var zh = $('#qZh');
+  zh.textContent = x.zh; zh.className = x.t === 's' || x.zh.length > 12 ? 'sent' : '';
+  $('#qSub').textContent = x.t === 'w' ? '用日语说出这个词' : '用日语说出这句话';
+  input.value = '';
+  $('#ask').hidden = false;
+  $('#qFb').innerHTML = '';
+  $('#qTip').textContent = ''; $('#qTip').className = 'tip';
+  renderMic();
+}
+
+/* 页面上的 🎤 按钮（浏览器自带的语音识别）；不支持或没权限时只留输入框 */
+var rec = null, listening = false, heardAlts = [];
+function renderMic(){
+  var b = $('#mic');
+  b.hidden = srDead;
+  b.className = 'mic' + (listening ? ' on' : '');
+  b.textContent = listening ? '正在听…说完点这里' : '🎤 点一下，开口说';
+}
+function micStop(){ if (rec && listening){ try { rec.stop(); } catch (e) {} } }
+function micStart(){
+  if (srDead || listening) return;
+  stopAudio();
+  heardAlts = []; input.value = '';
+  try {
+    rec = new SR();
+    rec.lang = 'ja-JP'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 4;
+    rec.onresult = function(ev){
+      var t = '', alts = [];
+      for (var i = 0; i < ev.results.length; i++){
+        t += ev.results[i][0].transcript;
+        if (ev.results.length === 1) for (var k = 1; k < ev.results[i].length; k++) alts.push(ev.results[i][k].transcript);
+      }
+      input.value = t; heardAlts = alts;
+    };
+    rec.onerror = function(ev){
+      var tip = $('#qTip');
+      if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed'){
+        srDead = true;
+        tip.textContent = '这个按钮在这里用不了（浏览器没给语音识别权限）。改用下面的输入框：切到日语键盘，按键盘上的 🎤 说。';
+        tip.className = 'tip warn';
+      } else if (ev.error === 'no-speech'){
+        tip.textContent = '没听到声音，再点一次试试。'; tip.className = 'tip warn';
+      } else if (ev.error !== 'aborted'){
+        tip.textContent = '语音识别出了点问题（' + ev.error + '），可以改用键盘上的 🎤。'; tip.className = 'tip warn';
+      }
+    };
+    rec.onend = function(){
+      listening = false; renderMic();
+      if (Q && Q.state === 'ask' && input.value.trim()) submit(true);
+    };
+    rec.start();
+    listening = true;
+    $('#qTip').textContent = ''; $('#qTip').className = 'tip';
+  } catch (e) { srDead = true; }
+  renderMic();
+}
+$('#mic').addEventListener('click', function(){ if (listening) micStop(); else micStart(); });
+
+function record(it, ok, heard){
+  var x = it.x;
+  if (it.retry) return;
+  if (ok) Q.right++; else Q.wrong++;
+  Q.res.push({ x: x, ok: ok, heard: heard });
+  try { D.add({ a: 'sp', k: x.key, t: x.t, ja: x.ja, kana: x.kana, zh: x.zh, res: ok ? 'ok' : 'bad', mine: ok ? undefined : (heard || ''), dir: 'sp', md: 'p' }); } catch (e) {}
+  if (!ok && !Q.reasked[x.key]){
+    Q.reasked[x.key] = true;
+    Q.items.splice(Math.min(Q.items.length, Q.i + 3 + Math.floor(Math.random() * 3)), 0, { x: x, retry: true });
+  }
+}
+function answerHTML(x){
+  var s = D.surface(x.ja);
+  return x.t === 'w'
+    ? '<span lang="ja">' + esc(s) + (x.kana && x.kana !== s ? '<span style="font-size:.7em;color:var(--sub)">　' + esc(x.kana) + '</span>' : '') + '</span>'
+    : '<span lang="ja">' + ruby(x.ja) + '</span>';
+}
+function submit(fromMic){
+  if (!Q || Q.state !== 'ask') return;
+  var ans = input.value.trim();
+  if (!ans) { input.focus(); return; }
+  var r = judge(cur().x, [ans].concat(fromMic ? heardAlts : []));
+  if (!r) return;
+  Q.last = r;
+  if (r.exact){ record(cur(), true, r.heard); Q.state = 'done'; feedback('ok'); }
+  else { Q.state = 'self'; feedback(r.sim >= 0.8 ? 'near' : 'bad'); }
+}
+function giveUp(){
+  if (!Q || Q.state !== 'ask') return;
+  micStop();
+  Q.last = { heard: '' };
+  record(cur(), false, '');
+  Q.state = 'done';
+  feedback('give');
+}
+function feedback(kind){
+  var it = cur(), x = it.x, r = Q.last, h = '';
+  $('#ask').hidden = true;
+  input.blur();
+  var head = { ok: ['○', 'ok', '说对了'], near: ['△', 'near', '差一点，对一下'], bad: ['×', 'bad', '不太一样，对一下'],
+    no: ['×', 'bad', '没说对，跟着读两遍'], give: ['×', 'bad', '看答案，跟着读两遍'] }[kind];
+  h += '<p class="verdict"><span class="mark ' + head[1] + '" aria-hidden="true">' + head[0] + '</span>' + head[2] + '</p>';
+  h += '<div class="cmp">';
+  if (kind !== 'give') h += '<span class="lab">你说的</span><span class="you" lang="ja">' + esc(r.heard) + '</span>';
+  h += '<span class="lab">参考</span><span class="ref">' + answerHTML(x) + '</span>';
+  if (kind !== 'ok' && kind !== 'give' && r.mark) h += '<span class="lab">读音</span><span class="rd" lang="ja">' + r.mark + '</span>';
+  h += '</div>';
+  h += '<p><button class="say" id="fbSay" type="button">🔊 听一遍</button></p>';
+  if (Q.state === 'self'){
+    h += '<p class="tip">划线的是没对上的音。语音输入常把同音词写成别的字，读音对了就算说对。</p>' +
+      '<div class="btnrow"><button class="btn no' + (kind === 'near' ? ' dim' : '') + '" id="fbNo" type="button">没说对</button>' +
+      '<button class="btn' + (kind === 'bad' ? ' ghost' : '') + '" id="fbYes" type="button">说对了</button></div>' +
+      '<div class="acts"><button class="link" id="fbRedo" type="button">重说一次</button><button class="link" id="fbEnd" type="button">结束这一轮</button></div>';
+  } else {
+    h += '<div class="btnrow"><button class="btn" id="fbNext" type="button">' + (Q.i + 1 >= Q.items.length ? '看结果' : '下一题') + '</button></div>';
+  }
+  $('#qFb').innerHTML = h;
+  $('#fbSay').addEventListener('click', function(){ say(x); });
+  if ($('#fbNext')) $('#fbNext').addEventListener('click', next);
+  if ($('#fbYes')) $('#fbYes').addEventListener('click', function(){ selfJudge(true); });
+  if ($('#fbNo')) $('#fbNo').addEventListener('click', function(){ selfJudge(false); });
+  if ($('#fbRedo')) $('#fbRedo').addEventListener('click', renderQ);
+  if ($('#fbEnd')) $('#fbEnd').addEventListener('click', summary);
+  if (cfg.auto && Q.state === 'done') say(x);
+}
+function selfJudge(ok){
+  if (!Q || Q.state !== 'self') return;
+  var it = cur(), x = it.x, r = Q.last;
+  if (ok && x.t === 'w'){   /* 这个词被识别成这样也算对，记下来 */
+    var u = norm(r.heard);
+    if (u){ alt[x.key] = alt[x.key] || []; if (alt[x.key].indexOf(u) < 0 && alt[x.key].length < 6){ alt[x.key].push(u); lsSet(AKEY, alt); } }
+  }
+  record(it, ok, r.heard);
+  if (ok){ next(); return; }
+  Q.state = 'done';
+  feedback('no');
+}
+function next(){
+  if (!Q) return;
+  stopAudio();
+  Q.i++;
+  if (Q.i >= Q.items.length) summary(); else renderQ();
+}
+var lastCompEnd = 0;
+input.addEventListener('compositionend', function(){ lastCompEnd = Date.now(); });
+input.addEventListener('keydown', function(e){
+  if (e.key !== 'Enter') return;
+  if (e.isComposing || e.keyCode === 229 || Date.now() - lastCompEnd < 40) return;
+  e.preventDefault(); submit(false);
+});
+$('#qGo').addEventListener('click', function(){ submit(false); });
+$('#aGive').addEventListener('click', giveUp);
+$('#aEnd').addEventListener('click', function(){ summary(); });
+
+/* ---------- 结果 ---------- */
+function copyText(t, btn){
+  function ok(){ var o = btn.textContent; btn.textContent = '已复制 ✓ 去聊天里粘贴'; setTimeout(function(){ btn.textContent = o; }, 2500); }
+  function fallback(){
+    var ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
+    var r = false; try { r = document.execCommand('copy'); } catch (e) {}
+    ta.remove(); if (r) ok(); else prompt('复制下面的文字：', t);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, fallback); else fallback();
+}
+function plain(x){ var s = D.surface(x.ja); return s + (x.t === 'w' && x.kana && x.kana !== s ? '（' + x.kana + '）' : '') + ' ＝ ' + x.zh; }
+function resultText(){
+  var bad = Q.res.filter(function(r){ return !r.ok; }), good = Q.res.filter(function(r){ return r.ok; });
+  var L = ['【口语练习结果】' + D.label(today) + '｜做了 ' + Q.res.length + ' 题，说对 ' + good.length + ' 题'];
+  if (bad.length){ L.push('', '■ 没说对的（' + bad.length + '）'); bad.forEach(function(r){ L.push('・' + plain(r.x) + '｜我说的：' + (r.heard ? '「' + r.heard + '」' : '（不会）')); }); }
+  if (good.length){ L.push('', '■ 说对的（' + good.length + '）'); good.forEach(function(r){ L.push('・' + plain(r.x)); }); }
+  L.push('', '——', bad.length
+    ? '请针对上面没说对的词和句子再考我一轮口语：一次一题，给我中文或者用日语提问，我用语音输入回答（同音的错字不算错）；每题只纠关键错误，最后列出还没过的。'
+    : '这一轮都说对了。请用上面这些词出 5 道稍难一点的口语题：用日语问我问题，我回答时必须用上目标词；一次一题，每题只纠关键错误。');
+  return L.join('\n');
+}
+function summary(){
+  if (!Q) return;
+  micStop(); stopAudio();
+  var bad = Q.res.filter(function(r){ return !r.ok; });
+  var h = '<div class="card"><h2>这一轮</h2><div class="score">' + Q.right + ' / ' + (Q.right + Q.wrong) + '</div>' +
+    '<p class="sub">' + (Q.res.length ? (bad.length ? '没说对的已经记进今天的学习记录。' : '全部说对。') : '这一轮还没答题。') + '</p>';
+  if (bad.length){
+    h += '<ul class="wl">' + bad.map(function(r){
+      return '<li><div class="j">' + answerHTML(r.x) + '</div><div class="z">' + esc(r.x.zh) + '</div><div class="h">你说的：' + (r.heard ? esc(r.heard) : '（不会）') + '</div></li>';
+    }).join('') + '</ul>';
+  }
+  h += '<div class="stack">' +
+    (bad.length ? '<button class="btn" id="sBad" type="button">只练刚才没说对的 ' + bad.length + ' 个</button>' : '') +
+    (Q.res.length ? '<button class="btn' + (bad.length ? ' ghost' : '') + '" id="sCopy" type="button">复制这轮结果（发给 Claude 接着练）</button>' : '') +
+    '<button class="btn ghost" id="sAgain" type="button">再来一轮</button>' +
+    '<button class="btn ghost" id="sBack" type="button">回到设置</button></div></div>';
+  $('#sum').innerHTML = h;
+  show('sum');
+  var missed = bad.map(function(r){ return r.x; }), text = Q.res.length ? resultText() : '';
+  if ($('#sBad')) $('#sBad').addEventListener('click', function(){ unlockAudio(); startRound(missed, true); });
+  if ($('#sCopy')) $('#sCopy').addEventListener('click', function(){ copyText(text, this); });
+  $('#sAgain').addEventListener('click', function(){ unlockAudio(); var p = poolFor(cfg); if (p.length) startRound(p); else { Q = null; show('setup'); renderSetup(); } });
+  $('#sBack').addEventListener('click', function(){ Q = null; show('setup'); renderSetup(); });
+}
+
+renderSetup();
+if (D.ready && D.ready.then) D.ready.then(function(){ if (!Q) renderSetup(); });
+})();
+</script>
+</body>
+</html>
